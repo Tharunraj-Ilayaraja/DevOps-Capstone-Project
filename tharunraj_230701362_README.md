@@ -536,6 +536,10 @@ localhost ansible_connection=local
 
 # Q12
 
+## Screenshots
+<img width="1897" height="998" alt="image" src="https://github.com/user-attachments/assets/f815c3fe-81e8-44be-8a27-f24bb201c83d" />
+<img width="1900" height="950" alt="image" src="https://github.com/user-attachments/assets/2bfa4938-e0e8-477f-bfdf-460a483f1a16" />
+
 
 
 
