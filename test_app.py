@@ -4,7 +4,7 @@ import app
 def test_home_route(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     
-    importlib.relead(app)
+    importlib.reload(app)
 
     client = app.app.test_client()
     response = client.get("/")
