@@ -1,4 +1,6 @@
 # Project Structure
+
+```
 .
 ├── Dockerfile
 ├── Jenkinsfile
@@ -17,7 +19,7 @@
 ├── service.yaml
 ├── test_app.py
 └── tharunraj_230701362_README.md
-
+```
 
 
 
