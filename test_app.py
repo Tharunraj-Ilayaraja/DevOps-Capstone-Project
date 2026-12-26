@@ -1,7 +1,7 @@
 import importlib
 import app
 
-def test_home_route(tmp_path, monkey_patch):
+def test_home_route(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     
     importlib.relead(app)
