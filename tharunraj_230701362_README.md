@@ -1,3 +1,27 @@
+# Project Structure
+.
+├── Dockerfile
+├── Jenkinsfile
+├── ansible
+│   ├── inventory
+│   │   └── hosts.ini
+│   └── playbooks
+│       └── deploy.yml
+├── app.py
+├── bind-demo.txt
+├── configmap.yaml
+├── deployment.yaml
+├── docker-compose.yml
+├── pvc.yaml
+├── requirements.txt
+├── service.yaml
+├── test_app.py
+└── tharunraj_230701362_README.md
+
+
+
+
+
 # Q1.
 ## Screenshots:(created epic , made six stories in backlog , started a sprint with it and moved through different stages)
 <img width="1891" height="987" alt="image" src="https://github.com/user-attachments/assets/899407b0-2456-4863-9d39-d7a8995c7d66" />
