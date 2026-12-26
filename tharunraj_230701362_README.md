@@ -534,6 +534,8 @@ localhost ansible_connection=local
 <img width="1917" height="707" alt="image" src="https://github.com/user-attachments/assets/48f7a307-7e8e-4515-b4e8-e76c651fbedd" />
 <img width="1883" height="590" alt="image" src="https://github.com/user-attachments/assets/b69b8b75-c6a3-4f54-90e3-b107684abbf2" />
 
+# Q12
+
 
 
 
