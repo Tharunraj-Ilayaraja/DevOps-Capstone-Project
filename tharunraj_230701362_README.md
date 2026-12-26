@@ -40,6 +40,7 @@
 4. docker images 
 5. docker images --digests
 
+
 ## Why a latest tag in production is risky:
  The latest tag pulls the latest version of the image. It doesnt guarantee if the image is stable and
 doesnt have compatibility issues , it can have unexpected updates and deployment and debugging issues.
@@ -58,6 +59,8 @@ The size of the slim image is much lesser than that of the regular image , the s
 3. docker run -d --name hello-app hello-app:v2
 4. docker history hello-app:v2
 5. docker login
+6. docker tag hello-app:v1 tharunrajilayaraja/hello-app:v1
+7. docker push tharunrajilayaraja/hello-app:v1
 
 ## Dockerfile
 ```
@@ -224,6 +227,244 @@ networks:
 
 ## Screenshot:
 <img width="1058" height="1035" alt="image" src="https://github.com/user-attachments/assets/63e11bb9-9789-4f63-b710-bc3539d86ecf" />
+
+# Q9.
+## Commands:
+1. kubectl apply -f deployment.yaml
+2. kubectl get deployments -n capstone
+3. kubectl apply -f service.yaml
+4. kubectl get svc -n capstone
+5.  minikube service hello-app-service -n capstone --url
+6.  kubectl scale deployment hello-app --replicas 4 -n capsne
+7.  kubectl get pods -n capstone
+8.  kubectl delete pod hello-app-5dfcb8f7fc-fg4n5 -n capstone
+9.  docker tag hello-app:v2 hello-app:v3
+10.  minikube image load hello-app:v3
+11.  kubectl set image deployment/hello-app hello-app=hello-app:v3 -n capstone
+12.   kubectl rollout status deployment/hello-app -n capstone
+13.   kubectl rollout history deployment/hello-app -n capstone
+deployment.apps/hello-app
+14. kubectl rollout undo deployment/hello-app -n capstone
+15. kubectl rollout status deployment/hello-app -n capstone
+
+## Readiness and Liveliness Probe
+These probes increase the requests done, i.e increments the visit count as both of them sends Http GET requests to the applications root endpoints.
+Readiness Probe - checks if the application is ready to receive traffic
+Liveliness Probe - checks if the application is live and running
+
+
+## deployment.yaml:
+```
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: hello-app
+  namespace: capstone
+  labels:
+    app: hello-app
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: hello-app
+
+  template:
+    metadata:
+      labels:
+        app: hello-app
+
+    spec:
+      containers:
+        - name: hello-app
+          image: hello-app:v2
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 5000
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+```
+## service.yaml:
+```
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: hello-app-service
+  namespace: capstone
+
+spec:
+  type: NodePort
+
+  selector:
+    app: hello-app
+
+  ports:
+    - port:  5000
+      targetPort: 5000
+      nodePort: 30080
+      protocol: TCP
+```
+## Screenshots:
+<img width="1887" height="1067" alt="image" src="https://github.com/user-attachments/assets/01547975-56b6-41e5-b80e-a0448bab6494" />
+<img width="1913" height="687" alt="image" src="https://github.com/user-attachments/assets/980bc17a-ac15-47b6-94d1-109158abf098" />
+
+# Q10:
+## Commands:
+1. kubectl apply -f pvc.yaml
+2. kubectl  get pv
+3. kubectl  get pvc -n capstone
+4. kubectl apply -f deployment.yaml
+5. kubectl rollout status deployment/hello-app -n capstone
+6. kubectl get pods -n capstone
+7. minikube service hello-app-service -n capstone --url
+8. kubectl delete pod hello-app-7c78cd5656-fxk5w -n capstone
+9. kubectl apply -f configmap.yaml
+10. kubectl exec deployment/hello-app -n capstone -- cat /config/message.txt
+
+## deploymet.yaml
+```
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: hello-app
+  namespace: capstone
+  labels:
+    app: hello-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: hello-app
+
+  template:
+    metadata:
+      labels:
+        app: hello-app
+
+    spec:
+
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: hello-app
+          image: hello-app:v2
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 5000
+
+          volumeMounts:
+            - name: config-storage
+              mountPath: /config
+              readOnly: true
+            - name: hello-storage
+              mountPath: /data
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: config-storage
+          configMap:
+            name: hello-config
+        - name: hello-storage
+          persistentVolumeClaim:
+            claimName: hello-data-pvc
+```
+
+## configmap.yaml
+```
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: hello-config
+  namespace: capstone
+
+data:
+  message.txt: |
+    This is config data stored in Kubernetes Configmap
+    THis file is mounted inside app Pod.
+```
+
+## pvc.yaml
+```
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: hello-data-pvc
+  namespace: capstone
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 1Gi
+```
+
+
+## Screenshots:
+<img width="1585" height="367" alt="image" src="https://github.com/user-attachments/assets/dbf64d43-3780-49dc-afd5-424932fa9aa6" />
+<img width="1311" height="912" alt="image" src="https://github.com/user-attachments/assets/518c77ae-460d-43c2-8f6c-625c910afd44" />
+
+<img width="948" height="97" alt="image" src="https://github.com/user-attachments/assets/a25ae829-d382-428c-870a-172c234be3bb" />
+After Pod Deletion (the count jumps as probes also makes requests, but it never drops to zero as the visit count is maintained persistently)
+<img width="952" height="122" alt="image" src="https://github.com/user-attachments/assets/0dcc1ca3-59c0-4a48-93ae-e8d1d1afe72f" />
+
+# Q11.
+
+
+
+
+
 
 
 
