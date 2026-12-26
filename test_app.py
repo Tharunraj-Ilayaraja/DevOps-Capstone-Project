@@ -10,4 +10,4 @@ def test_home_route(tmp_path, monkeypatch):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Hello" in response.data
+    assert b"Welcome to Python Application!" in response.data
