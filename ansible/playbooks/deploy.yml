@@ -1,0 +1,51 @@
+---
+- name: Deloy Flask app 
+  hosts: localservers
+  connection: local
+
+  vars:
+    image_name: hello-app
+    image_tag: v2
+    app_port: 5002
+    app_dir: "/home/tharunraj/hello-app"
+
+  tasks:
+    - name: Create application directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+
+    - name: Copy app file
+      copy:
+        src: "{{ item }}"
+        dest: "{{ app_dir }}/"
+      loop:
+        - ../../app.py
+        - ../../requirements.txt
+        - ../../Dockerfile
+        - ../../.dockerignore
+
+    - name: Build image
+      docker_image:
+        name: "{{ image_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ app_dir }}"
+
+    - name: Run application container
+      docker_container:
+        name: hello-ansible
+        image: "{{ image_name }}:{{ image_tag }}"
+        state: started
+        published_ports:
+          - "{{ app_port }}:5000"
+
+    - name: Check app url
+      uri:
+        url: "http://localhost:{{ app_port }}"
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 10
+      delay: 3

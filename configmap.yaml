@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: hello-config
+  namespace: capstone
+
+data:
+  message.txt: |
+    This is config data stored in Kubernetes Configmap
+    THis file is mounted inside app Pod.
