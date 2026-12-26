@@ -1,1 +1,151 @@
+# Q1.
+## Screenshots:(created epic , made six stories in backlog , started a sprint with it and moved through different stages)
+<img width="1891" height="987" alt="image" src="https://github.com/user-attachments/assets/899407b0-2456-4863-9d39-d7a8995c7d66" />
+<img width="1917" height="977" alt="Screenshot 2026-12-26 161809" src="https://github.com/user-attachments/assets/1dc8d305-501e-4f69-a139-62d3e4cb428b" />
+<img width="1906" height="915" alt="image" src="https://github.com/user-attachments/assets/d903fb04-2aef-442d-9bf2-3f2ae95816fc" />
+<img width="1905" height="1022" alt="image" src="https://github.com/user-attachments/assets/3ffe8dc7-5b99-47ba-82fa-496dec5708c7" />
+
+
+# Q2.
+## Commands:
+1. docker version
+2. docker info
+3. docker run -d --name web-test -p 8081:80 nginx
+4. docker ps
+5. docker ps -a
+6. docker logs web-test
+7. docker exec -it web-test sh
+8. docker inspect webtest
+9. docker stop web-test
+10. docker restart web-test
+11. docker rm -f web-test
+
+## Difference between an image and container: 
+   An Image is the blueprint of a container, it serves as the template for creating containers, defines base image , working dir, installations, port and initial command to executed . Containers are running instances of an image. Many containers can be created from one image. 
+
+## Screenshots:
+<img width="898" height="673" alt="image" src="https://github.com/user-attachments/assets/a0820eb1-a6cb-490f-8562-3bf4cc381b01" />
+<img width="886" height="1015" alt="image" src="https://github.com/user-attachments/assets/34f9f222-79b6-4062-aab5-e3cee1125a83" />
+<img width="975" height="975" alt="image" src="https://github.com/user-attachments/assets/faff0520-32b0-4c96-a802-d2aa78ad475d" />
+<img width="1906" height="972" alt="image" src="https://github.com/user-attachments/assets/f62daf59-6a82-4de4-9f8d-2b1b87db11c0" />
+<img width="1832" height="902" alt="image" src="https://github.com/user-attachments/assets/51ecc329-fb66-4a19-a3b7-e8cfe1a1fa4a" />
+<img width="1223" height="827" alt="image" src="https://github.com/user-attachments/assets/2cdbe207-f567-4fc8-8083-37a8b6ed881d" />
+<img width="1917" height="428" alt="image" src="https://github.com/user-attachments/assets/a1d46042-47af-4fa5-ba2a-a14a36051a7b" />
+
+# Q3.
+## Commands:
+1. docker pull python:3.12-slim
+2. docker pull nginx:alpine
+3. docker pull python:3.12
+4. docker images 
+5. docker images --digests
+
+## Why a latest tag in production is risky:
+ The latest tag pulls the latest version of the image. It doesnt guarantee if the image is stable and
+doesnt have compatibility issues , it can have unexpected updates and deployment and debugging issues.
+
+## Screenshots:
+<img width="1691" height="647" alt="image" src="https://github.com/user-attachments/assets/d9171ef0-8215-4285-a9d6-837af6e369ce" />
+<img width="1897" height="1027" alt="image" src="https://github.com/user-attachments/assets/ac999657-3529-4756-a746-335a9ba97f4e" />
+<img width="1872" height="410" alt="image" src="https://github.com/user-attachments/assets/cc420f6f-16bd-4e75-9829-285decfd26a7" />
+
+The size of the slim image is much lesser than that of the regular image , the slim image is approximately 89% smaller .
+
+# Q4.
+## Commands:
+1. docker build -t hello-app:v1  .
+2. docker build -t hello-app:v2  .
+3. docker run -d --name hello-app hello-app:v2
+4. docker history hello-app:v2
+5. docker login
+
+## Dockerfile
+```
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+RUN useradd --create-home --uid 10001 appuser && mkdir -p /data && chown -R appuser:appuser /data
+
+COPY app.py .
+
+USER appuser
+
+EXPOSE 5000
+
+CMD ["python","app.py"]
+```
+## .dockerignore
+```
+__pycache__
+.git
+.gitignore
+.env
+venv
+.venv
+*.log
+```
+## requirements.txt
+``` flask ```
+
+## Screenshots:
+<img width="1055" height="572" alt="image" src="https://github.com/user-attachments/assets/8f12a2bc-652d-4f40-b323-36fd58a0c57b" />
+<img width="912" height="585" alt="image" src="https://github.com/user-attachments/assets/57eacbe2-5501-4cd0-904b-cd58946877ac" />
+<img width="932" height="67" alt="image" src="https://github.com/user-attachments/assets/e8bad9e6-b07d-4a8e-bc8b-91c06dbd3551" />
+<img width="1340" height="782" alt="image" src="https://github.com/user-attachments/assets/08422329-2fe0-4b48-abf3-38b24e93c5f8" />
+<img width="1152" height="526" alt="image" src="https://github.com/user-attachments/assets/06bd2ec4-9e6d-48db-ba80-b18ee5eb1ef2" />
+<img width="1892" height="742" alt="image" src="https://github.com/user-attachments/assets/ed0f6ac3-2b55-4125-9a72-5119c357554c" />
+<img width="1908" height="223" alt="image" src="https://github.com/user-attachments/assets/ccc22e8b-1b59-42a4-adb6-45c583457048" />
+
+# Q5.
+## Commands:
+1. docker volume create hello-data
+2. docker volume inspect hello-data
+3. docker run -d --name hello-app -p 5001:5000 -v hello-data:/data hello-app:v2
+4. docker rm -f hello-app
+5.  docker run -d --name bind-test -v .:/app -w /app python:3.12-slim sleep infinity
+6.  echo "This is for checking bind mount" > bind-demo.txt
+7.  docker exec bind-test cat /app/bind-demo.txt
+
+## Docker volumes vs bind mounts:
+  docker volumes are managed by docker , whereas bind mounts are managed using host file systems. Volumes are suitable for persistent data storage, bind mounts are suitable for development and code sharing. In volumes docker decides where data is stored , in bind mounts the uses the host directory and files.
+
+## Screenshots:
+<img width="905" height="746" alt="image" src="https://github.com/user-attachments/assets/b3351f24-b21d-4067-b2ef-98123826b502" />
+### Before Deletion:
+<img width="1917" height="190" alt="image" src="https://github.com/user-attachments/assets/b1c2bede-c73a-41b5-a062-fa0554f6eb23" />
+### After Deletion and Running (The Visit Count Persists even after deletion and creating a new Container)
+<img width="1893" height="116" alt="image" src="https://github.com/user-attachments/assets/a7fe32cc-c9ae-48a5-a980-9a88afd88d14" />
+<img width="1676" height="385" alt="image" src="https://github.com/user-attachments/assets/5be9b347-d890-4d74-8900-bdcb008661a3" />
+
+# Q6.
+## Commands:
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
 
