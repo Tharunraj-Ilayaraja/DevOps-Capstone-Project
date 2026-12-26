@@ -450,6 +450,11 @@ spec:
       storage: 1Gi
 ```
 
+## emptydir vs pvc:
+An emptydir is a temporary storage for pod associated data. The data in it will not persist if the pod is deleted. However pod restart normally retains the data. Can be used as a  temporary cache.
+
+A pvc is a storage provisioned through pv . The data survives pod deletion. Can be used to store database files and app data.
+
 
 ## Screenshots:
 <img width="1585" height="367" alt="image" src="https://github.com/user-attachments/assets/dbf64d43-3780-49dc-afd5-424932fa9aa6" />
@@ -460,6 +465,74 @@ After Pod Deletion (the count jumps as probes also makes requests, but it never 
 <img width="952" height="122" alt="image" src="https://github.com/user-attachments/assets/0dcc1ca3-59c0-4a48-93ae-e8d1d1afe72f" />
 
 # Q11.
+## Command:
+1. ansible-playbook -i inventory/hosts.ini playboks/deploy.yml --syntax-check
+2. ansible-playbook -i inventory/hosts.ini playboks/deploy.yml
+
+## hosts.ini
+```
+[localservers]
+localhost ansible_connection=local
+```
+
+## deploy.yml
+```
+---
+- name: Deloy Flask app
+  hosts: localservers
+  connection: local
+
+  vars:
+    image_name: hello-app
+    image_tag: v2
+    app_port: 5002
+    app_dir: "/home/tharunraj/hello-app"
+
+  tasks:
+    - name: Create application directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+
+    - name: Copy app file
+      copy:
+        src: "{{ item }}"
+        dest: "{{ app_dir }}/"
+      loop:
+        - ../../app.py
+        - ../../requirements.txt
+        - ../../Dockerfile
+        - ../../.dockerignore
+
+    - name: Build image
+      docker_image:
+        name: "{{ image_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ app_dir }}"
+
+    - name: Run application container
+      docker_container:
+        name: hello-ansible
+        image: "{{ image_name }}:{{ image_tag }}"
+        state: started
+        published_ports:
+          - "{{ app_port }}:5000"
+
+    - name: Check app url
+      uri:
+        url: "http://localhost:{{ app_port }}"
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 10
+      delay: 3
+```
+
+## Screenshots
+<img width="1917" height="707" alt="image" src="https://github.com/user-attachments/assets/48f7a307-7e8e-4515-b4e8-e76c651fbedd" />
+<img width="1883" height="590" alt="image" src="https://github.com/user-attachments/assets/b69b8b75-c6a3-4f54-90e3-b107684abbf2" />
 
 
 
