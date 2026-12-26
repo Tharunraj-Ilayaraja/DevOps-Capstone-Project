@@ -124,13 +124,106 @@ venv
 
 # Q6.
 ## Commands:
+1. docker network create --driver bridge hello-net
+2.  docker network ls
+3.  docker run -d --name web1 --network hello-net hello-app:v2
+4.  docker run -d --name web2 --network hello-net hello-app:v2
+5.  docker exec web2 python -c "import urllib.request; print(urllib.request.urlopen('http://web1:5000').read().decode())"
+6.  docker run -d --name web1 --network bridge  hello-app:v2
+7.  docker run -d --name web1 --network bridge  hello-app:v2
+8.  docker network inspect hello-net
+
+## Why the first call worked and the second didn't:
+  Docker does DNS resolution for custom bridge networks, so the "web1" got resolved into its IP address. But in the second call the containers were on default bridge network which docker does not provide DNS resolution,  resulting in an error.
+
+## Screenshots:
+<img width="1120" height="237" alt="image" src="https://github.com/user-attachments/assets/49df523d-465e-44e8-8893-c1e32ab6e152" />
+<img width="1820" height="691" alt="image" src="https://github.com/user-attachments/assets/b3040517-6a2d-43f1-9e86-40cc3f228a86" />
+<img width="1163" height="962" alt="image" src="https://github.com/user-attachments/assets/99e1fce9-bc99-414c-9725-7bde43167073" />
+
+# Q7.
+## Commands:
+1. docker compose up -d --build
+2. docker compose ps
+3. docker compose down
+4. docker volume ls
+
+## docker-compose.yml
+```
+services:
 
 
+  web1:
+    build: .
+    container_name: web1
+    ports:
+      - "5000:5000"
+    volumes:
+      - hello-data:/data
+    networks:
+      - hello-network
+    environment:
+      - GREETING=${GREETING}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:5000')"]
+      interval: 10s
+      timeout: 10s
+      retries: 4
+      start_period: 10s
+
+  web2:
+    build: .
+    container_name: web2
+    ports:
+      - "5003:5000"
+    volumes:
+      - hello-data:/data
+    networks:
+      - hello-network
+    environment:
+      - GREETING=${GREETING}
+    depends_on:
+      web1:
+        condition: service_healthy
+
+volumes:
+  hello-data:
+
+networks:
+  hello-network:
+    driver: bridge
+```
+
+## .env
+``` GREETING=Hello from Docker Compose ```
+
+## Screenshots:
+<img width="1095" height="883" alt="image" src="https://github.com/user-attachments/assets/62709463-aedf-466e-be9b-8c911aa11058" />
+<img width="1237" height="547" alt="image" src="https://github.com/user-attachments/assets/d5bbcf84-cf12-4630-a6c5-6fcf0f177b2a" />
+<img width="1491" height="90" alt="image" src="https://github.com/user-attachments/assets/65c1b715-f97f-4b28-9cc3-13f97807edc6" />
+<img width="792" height="450" alt="image" src="https://github.com/user-attachments/assets/26499005-84cc-4097-bf34-15994bc61a89" />
+
+# Q8.
+## Command:
+1. minikube start --driver docker
+2. minikube status
+3. kubectl cluster-info
+4. kubectl get nodes
+5. kubectl get pods -n kube-system
+6. kubectl create namespace capstone
+7. kubectl get namespaces
+8. minikube image load hello-app:v2
+9. minikube image ls | grep hello-app
+
+## Answers:
+1. API Server - Acts as the entry point to Kubernetes, receiving and processing requests from users and other components.
+2. Scheduler - Selects a suitable worker node for newly created pods based on available resources and scheduling requirements.
+3. etcd - Stores Kubernetes cluster data, configuration and desired state as a distributed key-value store.
+4. Kubelet - Runs on every node, responsible for managing the containers in pods, i.e that they are running and healthy.
 
 
-
-
-
+## Screenshot:
+<img width="1058" height="1035" alt="image" src="https://github.com/user-attachments/assets/63e11bb9-9789-4f63-b710-bc3539d86ecf" />
 
 
 
